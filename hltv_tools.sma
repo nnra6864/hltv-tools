@@ -46,12 +46,30 @@ public client_connect(id)
 
 public WritePlayers()
 {
-	new players[MAX_PLAYERS], count
-	get_players(players, count, "chi")
+	new players[MAX_PLAYERS], num, count
+	get_players(players, num, "chi")
+	for (new i = 0; i < num; i++)
+	{
+		if (!IsHltv(players[i]))
+			count++
+	}
+
 	new file = fopen(g_players_file, "wt")
 	if (file)
 	{
 		fprintf(file, "%d^n", count)
 		fclose(file)
 	}
+}
+
+// The engine flags HLTV as a proxy only once it's in the game, so while it connects neither
+// is_user_hltv nor the "h" flag of get_players can be relied on. Its userinfo says so from the start
+bool:IsHltv(const id)
+{
+	if (is_user_hltv(id))
+		return true
+
+	new hltv[8]
+	get_user_info(id, "*hltv", hltv, charsmax(hltv))
+	return hltv[0] != EOS
 }
